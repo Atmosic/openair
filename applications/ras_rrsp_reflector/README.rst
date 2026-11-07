@@ -85,18 +85,46 @@ phone can connect to the reflector:
 
    CONFIG_BT_PRIVACY=n
 
-CS Enhancement 1 (IPT) Support
-===============================
+Antenna Configuration
+=====================
+
+For Channel Sounding, a few antenna combinations are supported as mentioned below.
+
+.. note::
+   On **ATM34, ATM53/e** devices, a 2×2 or 2x1 or 1x1 antenna configuration is supported with CS as an reflector:
+
+   .. code-block:: bash
+
+      # For 2x2 Antenna configuration (ATM53/e only)
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=2
+      CONFIG_CS_PROC_ANT_CFG_SEL=7 (2x2 2 Antenna on Initiator; 2 on Reflector)
+
+      or
+
+      # For 2x1 Antenna configuration
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=2
+      CONFIG_CS_PROC_ANT_CFG_SEL=1 (2x1 2 Antenna on Initiator; 1 on Reflector)
+
+      or
+
+      # For 1x1 Antenna configuration
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=1
+      CONFIG_CS_PROC_ANT_CFG_SEL=0 (1x1 1 Antenna on Initiator; 1 on Reflector)
+
+CS Inline PCT (Phase Correction Term) Transfer (CS IPT) Support on ATM53/e
+==========================================================================
+
+CS IPT is only supported on ATM53/e platform.
 
 To enable CS (Channel Sounding) Enhancement 1 support, which allows the reflector to advertise
-Inline PCT (Phase Correction Term / IPT) capability to the initiator, add the following
+Inline PCT Transfer (CS IPT) capability to the initiator, add the following
 configuration option to your project configuration file (``prj.conf``):
 
 .. code-block:: bash
 
    CONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y
 
-This option enables CS Enhancement 1 (IPT) at the link layer, allowing the initiator to detect
+This option enables CS Enhancement 1 (CS IPT) at the link layer, allowing the initiator to detect
 and activate IPT in the CS configuration when both sides support it.
 
 Filter Ranging Data
@@ -120,7 +148,7 @@ This option enables:
 
 .. note::
    ``CONFIG_RAS_FILTER_RD=y`` is typically paired with ``CONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y``
-   when using CS reflector IPT, so that the initiator can request filtering of the Phase
+   when using CS reflector CS IPT, so that the initiator can request filtering of the Phase
    Correction Term from the ranging data:
 
    .. code-block:: bash
@@ -156,7 +184,7 @@ Default configuration (without Inline PCT)
 Android phone test
 ------------------
 
-For testing without Inline PCT, an Android phone with initiator functionality can be used with
+For testing without Inline PCT Transfer, an Android phone with initiator functionality can be used with
 the **Atmosic Dev Tool** application. Build the reflector with Bluetooth privacy disabled so that
 the phone can connect:
 
@@ -168,10 +196,12 @@ the phone can connect:
 Scan for **Atmosic_RRSP**, connect and pair with the reflector, start a Channel Sounding session,
 and verify the distance result in the phone application.
 
-Inline PCT (IPT) configuration
-===============================
+Inline PCT Transfer (CS IPT) configuration
+==========================================
 
-For Inline PCT testing, build the reflector with the ``applications.ras_rrsp_reflector.atm.ipt``
+CS IPT is only supported on ATM53/e platform.
+
+For Inline PCT Transfer testing, build the reflector with the ``applications.ras_rrsp_reflector.atm.ipt``
 target and build the initiator with its corresponding ``applications.ras_rreq_initiator.atm.ipt``
 target. Run the initiator on another compatible EVK and connect its UART0 to the **Atmosic CS
 Plot Tool** at **2000000 baud**. Alternatively, a compatible iPhone with initiator functionality
@@ -188,7 +218,9 @@ Build command:
 
    west build -p always -b <BOARD> openair/applications/ras_rrsp_reflector --sysbuild -T applications.ras_rrsp_reflector.atm
 
-Build with Inline PCT (IPT) support:
+Build with Inline PCT Transfer (CS IPT) support:
+
+CS IPT is only supported on ATM53/e platform.
 
 .. code-block:: bash
 

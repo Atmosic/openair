@@ -59,6 +59,7 @@ variants:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - gcov_capable
       - ir
       - lis2dh
@@ -68,12 +69,14 @@ variants:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - pdm
 
   ATMEVK-5305-NQK-2@normal/ATM5xxx-2:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - esl
       - fast_lp
       - gcov_capable
@@ -85,6 +88,7 @@ variants:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - esl
       - pdm
 
@@ -92,6 +96,7 @@ variants:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - gcov_capable
       - ir
       - lis2dh
@@ -100,6 +105,7 @@ variants:
     supported:
       - *common
       - channel_sounding
+      - cs_ipt
       - harvesting
 
   # The mcuboot_bl targets build the bootloader image only. They never had a

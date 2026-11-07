@@ -61,6 +61,7 @@ config ATM_ENA_LL_FEAT_CS
 
 config ATM_ENA_LL_FEAT_CS_ENH1
 	bool "When available, enable LL channel sounding enhancement 1 feature"
+	depends on SOC_ATM5XXX_2
 	depends on ATM_ENA_LL_FEAT_CS
 	select ATM_ENA_LL_FEAT_EXT
 	default y if BT_HCI_RAW
