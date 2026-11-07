@@ -157,10 +157,39 @@ Example configurations:
 .. important::
    **Reflector Configuration Requirement**: When testing with a reflector device (e.g., :ref:`ras_rrsp_reflector <ras_rrsp_reflector-application>`), the reflector must disable auto phy ``CONFIG_BT_AUTO_PHY_UPDATE=n``. If not, PHY mismatches may occur during the connection, potentially affecting Channel Sounding performance and range measurements.
 
-CS Reflector Inline PCT (IPT)
-=============================
+Antenna Configuration
+=====================
 
-To enable CS (Channel Sounding) reflector Inline PCT (Phase Correction Term) support, add the following configuration option to your project configuration file (``prj.conf``):
+For Channel Sounding, a few antenna combinations are supported as mentioned below.
+
+.. note::
+   On **ATM34, ATM53/e** devices, a 2×2 or 2x1 or 1x1 antenna configuration is supported with CS as an initiator:
+
+   .. code-block:: bash
+
+      # For 2x2 Antenna configuration
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=2
+      CONFIG_CS_PROC_ANT_CFG_SEL=7 (2x2 2 Antenna on Initiator; 2 on Reflector)
+
+      or
+
+      # For 2x1 Antenna configuration
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=2
+      CONFIG_CS_PROC_ANT_CFG_SEL=1 (2x1 2 Antenna on Initiator; 1 on Reflector)
+
+      or
+
+      # For 1x1 Antenna configuration
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=1
+      CONFIG_CS_PROC_ANT_CFG_SEL=0 (1x1 1 Antenna on Initiator; 1 on Reflector)
+
+
+CS Inline PCT Transfer (CS IPT)
+===============================
+
+CS IPT is only supported on ATM53/e platform.
+
+To enable CS (Channel Sounding) Inline PCT (Phase Correction Term) Transfer support, add the following configuration option to your project configuration file (``prj.conf``):
 
 .. code-block:: bash
 
@@ -168,33 +197,28 @@ To enable CS (Channel Sounding) reflector Inline PCT (Phase Correction Term) sup
 
 This option enables:
 
-- Detection of CS Enhancement 1 (IPT) capability on the remote reflector by reading its extended feature pages
-- Automatic activation of the Inline PCT flag (``cs_enhancements_1``) in the CS configuration when the reflector supports it
-- Logging of IPT enablement status during CS configuration
+- Detection of CS Enhancement 1 (CS IPT) capability on the remote reflector by reading its extended feature pages
+- Automatic activation of the Inline PCT Transfer flag (``cs_enhancements_1``) in the CS configuration when the reflector supports it
+- Logging of CS IPT enablement status during CS configuration
 
 The following dependencies are automatically selected when this option is enabled:
 
 - ``BT_LE_EXTENDED_FEAT_SET`` — enables reading of extended LL feature pages from the remote peer
-- ``ATM_ENA_LL_FEAT_CS_ENH1`` — enables local CS Enhancement 1 (IPT) support at the link layer
+- ``ATM_ENA_LL_FEAT_CS_ENH1`` — enables local CS Enhancement 1 (CS IPT) support at the link layer
 
 .. note::
-   On **ATM34** devices, only a 1×1 antenna configuration is supported with CS reflector IPT. ``CONFIG_CS_PROC_ANT_CFG_SEL=0`` (1 TX / 1 RX antenna) is mandatory when using this feature on ATM34:
 
-   .. code-block:: bash
-
-      CONFIG_ENABLE_CS_REF_IPT=y
-      CONFIG_CS_PROC_ANT_CFG_SEL=0
-
-.. note::
    On **ATM53/e** devices, a 2×2 antenna configuration is supported with CS reflector IPT. ``CONFIG_CS_PROC_ANT_CFG_SEL=7`` selects the 2×2 antenna configuration when using this feature on ATM53/e:
 
    .. code-block:: bash
 
       CONFIG_ENABLE_CS_REF_IPT=y
-      CONFIG_CS_PROC_ANT_CFG_SEL=7
+
+      CONFIG_ATM_BLE_CS_NUM_ANTENNAS=2
+      CONFIG_CS_PROC_ANT_CFG_SEL=7 (2x2 2 Antenna on Initiator; 2 on Reflector)
 
 .. important::
-   **Reflector Requirement**: The paired reflector device must also have CS Enhancement 1 support enabled (e.g., ``CONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y`` on the reflector side). The initiator reads the reflector's extended features after connection and only enables IPT in the CS config if the reflector advertises support.
+   **Reflector Requirement**: The paired reflector device must also have CS Enhancement 1 support enabled (e.g., ``CONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y`` on the reflector side). The initiator reads the reflector's extended features after connection and only enables CS IPT in the CS config if the reflector advertises support.
 
 Reduce RAS Data from Reflector
 ==============================
@@ -203,7 +227,7 @@ Two configuration options are provided to reduce the amount of ranging data
 reported by the reflector.
 
 .. note::
-   These options are particularly recommended when CS reflector Inline PCT (IPT)
+   These options are particularly recommended when CS reflector Inline PCT Transfer (CS IPT)
    is enabled (``CONFIG_ENABLE_CS_REF_IPT=y``), because the Q (imaginary) part
    of the reflector's ranging data is always zero in that case and carrying it
    wastes bandwidth.
@@ -280,8 +304,8 @@ reflector EVK running the :ref:`ras_rrsp_reflector <ras_rrsp_reflector-applicati
 Connect UART0 from the initiator EVK to the **Atmosic CS Plot Tool** using a baud rate of
 **2000000**. The distance result is displayed in the CS Plot Tool.
 
-Default configuration (without Inline PCT)
-===========================================
+Default configuration (without Inline PCT Transfer)
+===================================================
 
 1. Build and flash this application using the default target below.
 2. Build and flash a compatible reflector using its default target, then scan for
@@ -290,10 +314,12 @@ Default configuration (without Inline PCT)
 4. Start a Channel Sounding session from the initiator application and verify the distance result
    in the CS Plot Tool.
 
-Inline PCT (IPT) configuration
-===============================
+Inline PCT Transfer (CS IPT) configuration for ATM53/e
+======================================================
 
-Build both peers with their Inline PCT targets: use
+CS IPT is only supported on ATM53/e platform.
+
+Build both peers with their Inline PCT Transfer targets: use
 ``applications.ras_rreq_initiator.atm.ipt`` for this application and
 ``applications.ras_rrsp_reflector.atm.ipt`` for the reflector.
 
@@ -308,7 +334,7 @@ Build with UART0 as console and shell command:
 
    west build -p always -b <BOARD> openair/applications/ras_rreq_initiator --sysbuild -T applications.ras_rreq_initiator.atm
 
-Build with Inline PCT (IPT) support:
+Build with Inline PCT Transfer (CS IPT) support for ATM53/e:
 
 .. code-block:: bash
 

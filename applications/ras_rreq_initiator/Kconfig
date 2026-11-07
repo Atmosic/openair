@@ -91,6 +91,7 @@ config RREQ_RAS_FILTER_MODE_2_MASK
 
 config ENABLE_CS_REF_IPT
 	bool "Enable CS reflector inline PCT"
+	depends on SOC_ATM5XXX_2
 	select BT_LE_EXTENDED_FEAT_SET
 	select ATM_ENA_LL_FEAT_CS_ENH1
 

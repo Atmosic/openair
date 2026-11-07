@@ -406,10 +406,12 @@ Target: ``applications.multimode_consumer_tag.atm.fhn_fmna_tag.cs_demo``
    For testing instructions for standalone Channel Sounding demo, refer to the
    :ref:`ras_rrsp_reflector <ras_rrsp_reflector-application>` README.
 
-Inline PCT (IPT) support
-------------------------
+Inline PCT Transfer (CS IPT) support
+------------------------------------
 
-To enable the CS reflector in this demo to advertise CS Enhancement 1 (Inline PCT / IPT)
+CS IPT is only supported on ATM53/e platform.
+
+To enable the CS reflector in this demo to advertise CS Enhancement 1 (Inline PCT Transfer / CS IPT)
 capability, add the following configuration override:
 
 .. code-block:: bash
@@ -424,9 +426,9 @@ Build the demo with the override as follows:
     --sysbuild -T applications.multimode_consumer_tag.atm.fhn_fmna_tag.cs_demo \
     -- -DCONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y
 
-This configuration enables IPT support on the reflector side by advertising the capability to
-the peer. It does not force IPT for every Channel Sounding procedure. The phone-side Channel
-Sounding application controls whether IPT is enabled when it configures and starts the CS
+This configuration enables CS IPT support on the reflector side by advertising the capability to
+the peer. It does not force CS IPT for every Channel Sounding procedure. The phone-side Channel
+Sounding application controls whether CS IPT is enabled when it configures and starts the CS
 procedure.
 
 Example::

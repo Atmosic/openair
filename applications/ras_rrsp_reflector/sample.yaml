@@ -12,6 +12,7 @@ common:
     - atm_test_with_spe
     - bluetooth
     - channel_sounding
+    - cs_ipt
   # app.overlay drives &button1, so it only compiles on a board declaring a
   # second user button.
   depends_on:
@@ -114,6 +115,8 @@ tests:
   applications.ras_rrsp_reflector.atm.ipt:
     tags:
       - openair_release
+    depends_on:
+      - cs_ipt
     extra_configs:
       - CONFIG_ATM_ENA_LL_FEAT_CS_ENH1=y
       - CONFIG_RAS_FILTER_RD=y

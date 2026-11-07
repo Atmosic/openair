@@ -15,6 +15,7 @@ common:
   tags:
     - bluetooth
     - channel_sounding
+    - cs_ipt
   # app.overlay drives &button1, so it only compiles on a board declaring a
   # second user button.
   depends_on:
@@ -44,11 +45,15 @@ tests:
   applications.ras_rreq_initiator.atm.ipt:
     tags:
       - openair_release
+    depends_on:
+      - cs_ipt
     extra_args:
       - spe_DTC_OVERLAY_FILE=${ZEPHYR_OPENAIR_MODULE_DIR}/applications/ras_rreq_initiator/spe_uart0.overlay
     extra_configs:
       - CONFIG_ENABLE_CS_REF_IPT=y
   applications.ras_rreq_initiator.atm.ipt.no_rd_sub:
+    depends_on:
+      - cs_ipt
     extra_args:
       - spe_DTC_OVERLAY_FILE=${ZEPHYR_OPENAIR_MODULE_DIR}/applications/ras_rreq_initiator/spe_uart0.overlay
     extra_configs:
