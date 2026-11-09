@@ -74,7 +74,7 @@ int main(void)
 	}
 #endif /* CONFIG_TAG_BUTTON */
 
-#ifdef CONFIG_STF_TAG
+#if defined(CONFIG_STF_TAG) && !defined(CONFIG_ATM_STF_MULTI_MODE)
 	TagInit();
 #endif
 	err = bt_enable(NULL);

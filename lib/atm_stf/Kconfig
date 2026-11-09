@@ -29,4 +29,39 @@ config ATM_STF_MULTI_MODE
 	  Enable multi-mode support for Samsung SmartThings Find,
 	  allowing coexistence with other tracking networks like FMNA and GFP.
 
+config TAGSDK_PORT_TIMER_WQ_STACK_SIZE
+	int "TagSDK Zephyr port timer work queue stack size in bytes"
+	default 1024
+
+config TAGSDK_PORT_SUPPORT_GATT_UNREGISTER
+	bool "TagSDK Zephyr port GATT unregister support"
+	depends on BT_GATT_DYNAMIC_DB
+	default y
+
+config TAGSDK_PORT_BUTTON_EXTERNAL
+	bool "Button events are provided by the application"
+	help
+	  The TagSDK port does not handle button interrupts. The application
+	  reports button events by calling SystemButtonEventCallback().
+
+config TAGSDK_PORT_BUZZER_VIRTUAL
+	bool "Virtual buzzer"
+	help
+	  The TagSDK port does not drive a buzzer. Sound start and stop are
+	  reported through port_buzzer_sound_notify(), which the application
+	  can override.
+
+config TAGSDK_PORT_MBEDTLS_MALLOC_LIBC
+	bool "Keep the libc allocator for Mbed TLS"
+	help
+	  The TagSDK port does not redirect Mbed TLS calloc/free to TagMalloc,
+	  so Mbed TLS keeps allocating from the libc malloc arena.
+
+config TAG_CONFIG_MULTI_MODE
+	bool
+	default y if ATM_STF_MULTI_MODE
+
+# Defaults above take precedence over the ones in the TagSDK Kconfig.
+orsource "../../../vendor/TagSDK/Kconfig"
+
 endif # ATM_STF

@@ -10,7 +10,27 @@
 	};
 	aliases {
 		tag-pwm = &pwm_led0;
+		tag-sw = &button1;
 		sw0 = &button1;
+	};
+	tag_batt_lvl_table: batt-lvl-table {
+		compatible = "vnd,batt-lvl-table";
+		full {
+			voltage-millivolt = <3000>;
+			batt-percentage = <100>;
+		};
+		medium {
+			voltage-millivolt = <2950>;
+			batt-percentage = <90>;
+		};
+		low {
+			voltage-millivolt = <2600>;
+			batt-percentage = <15>;
+		};
+		very-low {
+			voltage-millivolt = <2550>;
+			batt-percentage = <5>;
+		};
 	};
 };
 

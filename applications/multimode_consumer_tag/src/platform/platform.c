@@ -319,11 +319,12 @@ static struct mgmt_callback mcumgr_dfu_mgmt_callback = {
 
 static void platform_mode_notify(tag_event_t st, uint8_t type)
 {
-	if (type < TAG_TYPE_MAX) {
+	if (type < TAG_TYPE_MAX && st != TAG_EVENT_INVALID) {
 		tag_states[type] = st;
 	}
 
-	LOG_INF("%s state [%s]", tag_type_str[type], tag_state_str[st]);
+	LOG_INF("%s state [%s]", tag_type_str[type],
+		tag_state_str[MIN(st, ARRAY_SIZE(tag_state_str) - 1)]);
 
 	switch (st) {
 	case TAG_EVENT_INIT_DONE:

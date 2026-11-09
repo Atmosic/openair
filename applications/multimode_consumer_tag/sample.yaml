@@ -20,6 +20,9 @@ tests:
     extra_args:
       - SB_ATM_DTS_EXTRA_CPPFLAGS="-DATM_STORAGE_SIZE=0x1000"
       - EXTRA_CONF_FILE="stf_tag.conf"
+    extra_configs:
+      - CONFIG_ATM_FMNA_LIB_DEBUG=n
+      - CONFIG_ATM_FMNA_GATT_DEBUG=y
     harness_config:
       type: multi_line
       regex:
@@ -29,6 +32,9 @@ tests:
   applications.multimode_consumer_tag.atm.default_storage_size:
     extra_args:
       - EXTRA_CONF_FILE="stf_tag.conf"
+    extra_configs:
+      - CONFIG_ATM_FMNA_LIB_DEBUG=n
+      - CONFIG_ATM_FMNA_GATT_DEBUG=y
     harness_config:
       type: multi_line
       regex:
@@ -234,6 +240,7 @@ tests:
       - CONFIG_FHN_TAG=n
       - CONFIG_ATM_FMNA_LIB_DEBUG=n
       - CONFIG_ATM_FMNA_GATT_DEBUG=y
+      - CONFIG_ATM_PLF_DEBUG=n
     harness_config:
       type: multi_line
       regex:
@@ -255,6 +262,7 @@ tests:
       - CONFIG_FHN_TAG=n
       - CONFIG_ATM_FMNA_LIB_DEBUG=n
       - CONFIG_ATM_FMNA_GATT_DEBUG=y
+      - CONFIG_ATM_PLF_DEBUG=n
     harness_config:
       type: multi_line
       regex:

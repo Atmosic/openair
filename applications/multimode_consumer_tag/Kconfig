@@ -305,4 +305,25 @@ config MCUMGR_GRP_IMG_STATUS_HOOKS
 	bool "Enable MCUmgr image status hooks"
 	default y if MCUMGR_TRANSPORT_UART
 
+if STF_TAG
+
+config TAGSDK_PORT_BUTTON_EXTERNAL
+	default y if ATM_STF_MULTI_MODE
+
+config TAGSDK_PORT_BUZZER_VIRTUAL
+	default y if !TAG_BUZZER
+
+config TAGSDK_PORT_MBEDTLS_MALLOC_LIBC
+	default y
+
+config TAG_CONFIG_FACTORY_RESET_IN_SDK
+	bool
+	default y if TAG_BUTTON && !TAG_BTN_FACTORY_RESET
+
+config TAG_CONFIG_MAX_ALLOWED_BLE_CONNECTIONS
+	int
+	default 2
+
+endif # STF_TAG
+
 source "Kconfig.zephyr"
