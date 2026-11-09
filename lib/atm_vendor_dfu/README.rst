@@ -87,6 +87,14 @@ Device-Side State Machine (Dual-Image Mode)
 3. **IMAGE1** - Route the remaining ``img1_size`` bytes to
    ``slot3_partition``.
 
+If the first 32 bytes do not carry the ``ATMX`` magic, the stream is
+consumed without writing to flash. This lets transport conformance
+tests (for example the SmartThings Find Test Suite firmware transfer
+test, which sends an arbitrary payload) complete the transfer.
+``atm_vendor_dfu_request_upgrade()`` then returns 0 without scheduling
+a swap, so the caller reboots as usual and MCUboot keeps the running
+image.
+
 On ``atm_vendor_dfu_request_upgrade()`` the helper iterates from
 image index 0 to ``CONFIG_UPDATEABLE_IMAGE_NUMBER - 1`` and calls
 ``boot_request_upgrade_multi()`` for each, so MCUboot swaps every

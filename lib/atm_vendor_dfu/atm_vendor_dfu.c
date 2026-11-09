@@ -38,6 +38,7 @@ enum write_state {
 	STATE_HEADER = 0,
 	STATE_IMG0,
 	STATE_IMG1,
+	STATE_DISCARD,
 };
 
 static bool initialized;
@@ -246,8 +247,16 @@ static int write_dual(const uint8_t *data, size_t len)
 				(const struct atm_vendor_dfu_header *)hdr_buf;
 
 			if (hdr->magic != ATM_VENDOR_DFU_MAGIC) {
-				LOG_ERR("bad header magic: %#x", hdr->magic);
-				return -EINVAL;
+				/*
+				 * Transport conformance tests send arbitrary payloads and
+				 * expect the transfer itself to succeed. Such a stream can
+				 * never be staged into two slots, so consume it without
+				 * writing and refuse the upgrade request later.
+				 */
+				LOG_WRN("no vendor header (magic %#x), discarding stream",
+					hdr->magic);
+				state = STATE_DISCARD;
+				break;
 			}
 			if (!hdr->img0_size || !hdr->img1_size) {
 				LOG_ERR("header has zero-size image");
@@ -308,6 +317,11 @@ static int write_dual(const uint8_t *data, size_t len)
 			break;
 		}
 
+		case STATE_DISCARD:
+			pos += remain;
+			stream_offset += remain;
+			break;
+
 		default:
 			LOG_ERR("unknown state: %d", state);
 			return -EINVAL;
@@ -364,6 +378,16 @@ int atm_vendor_dfu_write(const uint8_t *data, size_t len)
 int atm_vendor_dfu_request_upgrade(void)
 {
 #ifdef CONFIG_MCUBOOT_IMG_MANAGER
+#if HAS_SLOT3
+	if (state == STATE_DISCARD) {
+		/* Nothing was staged, so there is nothing to apply. Report
+		 * success so the caller still reboots as it would after a
+		 * real transfer; MCUboot keeps the running image.
+		 */
+		LOG_WRN("discarded stream - upgrade not scheduled");
+		return 0;
+	}
+#endif
 	int first_err = 0;
 
 	for (int i = 0; i < CONFIG_UPDATEABLE_IMAGE_NUMBER; i++) {

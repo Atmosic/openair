@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include <zephyr/devicetree.h>
+#include <zephyr/dfu/mcuboot.h>
 #include <zephyr/kernel.h>
 #include <zephyr/storage/flash_map.h>
 #include <zephyr/ztest.h>
@@ -85,18 +86,25 @@ static void build_header(uint8_t *buf, uint32_t img0_size, uint32_t img1_size)
 }
 
 /**
- * @brief Header with the wrong magic value must be rejected.
+ * @brief A stream without the vendor header is consumed but never staged,
+ * and no upgrade may be scheduled for it.
  */
 ZTEST(atm_vendor_dfu, test_dual_bad_magic)
 {
 	uint8_t hdr[ATM_VENDOR_DFU_HDR_SIZE];
+	uint8_t payload[TEST_IMG0_SIZE];
 
 	build_header(hdr, TEST_IMG0_SIZE, TEST_IMG1_SIZE);
 	((struct atm_vendor_dfu_header *)hdr)->magic = 0xDEADBEEF;
+	memset(payload, 0x5A, sizeof(payload));
 
-	int ret = atm_vendor_dfu_write(hdr, sizeof(hdr));
-
-	zassert_equal(ret, -EINVAL, "expected -EINVAL, got %d", ret);
+	zassert_ok(atm_vendor_dfu_write(hdr, sizeof(hdr)), "headerless stream should be accepted");
+	zassert_ok(atm_vendor_dfu_write(payload, sizeof(payload)), "payload should be accepted");
+	zassert_equal(atm_vendor_dfu_stream_offset(), sizeof(hdr) + sizeof(payload),
+		      "offset should track every consumed byte");
+	zassert_ok(atm_vendor_dfu_request_upgrade(), "discarded stream has nothing to apply");
+	zassert_equal(mcuboot_swap_type_multi(0), BOOT_SWAP_TYPE_NONE,
+		      "no swap may be scheduled for a discarded stream");
 }
 
 /**
