@@ -279,7 +279,7 @@ static K_WORK_DELAYABLE_DEFINE(ota_timeout_work, ota_timeout_cb);
 #if APP_STF_MULTI_MODE
 static void stf_long_press_cb(struct k_work *work)
 {
-	SystemButtonEventCallback(EVENT_BUTTON_LONG_HOLD);
+	SystemButtonEventCallback(EVENT_BUTTON_HOLD);
 }
 static K_WORK_DELAYABLE_DEFINE(stf_long_press_work, stf_long_press_cb);
 #endif
